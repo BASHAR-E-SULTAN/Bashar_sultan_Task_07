@@ -2,24 +2,23 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Seeders run in this order: permissions first, then roles, then demo data
+     * (the demo users need the roles to already exist).
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            PermissionSeeder::class,
+            AdminRoleSeeder::class,
+            ReceptionRoleSeeder::class,
+            DoctorRoleSeeder::class,
+            PatientRoleSeeder::class,
+            DemoDataSeeder::class,
         ]);
     }
 }
