@@ -7,13 +7,15 @@ use Exception;
 /**
  * Thrown when a business rule is broken (for example: SLOT_ALREADY_BOOKED).
  * bootstrap/app.php converts it to the unified JSON error response.
+ * "details" is optional extra data returned in the "errors" field (for example, a list of conflicts).
  */
 class BusinessRuleException extends Exception
 {
     public function __construct(
         private string $errorCode,
         string $message,
-        private int $status = 422
+        private int $status = 422,
+        private ?array $details = null
     ) {
         parent::__construct($message);
     }
@@ -26,5 +28,10 @@ class BusinessRuleException extends Exception
     public function getStatus(): int
     {
         return $this->status;
+    }
+
+    public function getDetails(): ?array
+    {
+        return $this->details;
     }
 }
