@@ -39,7 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return ApiResponse::error($e->getMessage(), $e->getErrorCode(), $e->getStatus());
+            return ApiResponse::error($e->getMessage(), $e->getErrorCode(), $e->getStatus(), $e->getDetails());
         });
 
         // Invalid input (FormRequest)
