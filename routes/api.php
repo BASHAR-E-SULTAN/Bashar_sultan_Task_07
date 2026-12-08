@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\SpecialtyManagementController;
 use App\Http\Controllers\Api\Admin\UserRoleController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Clinic\DoctorController;
+use App\Http\Controllers\Api\Clinic\DoctorSlotController;
 use App\Http\Controllers\Api\Clinic\SpecialtyController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,7 +27,7 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// ---------- Specialties and doctors (for every logged-in user) ----------
+// ---------- Specialties, doctors and slots (for every logged-in user) ----------
 Route::middleware('auth:api')->group(function () {
     Route::get('specialties', [SpecialtyController::class, 'index'])
         ->middleware('permission:specialties.view');
@@ -35,6 +36,10 @@ Route::middleware('auth:api')->group(function () {
         ->middleware('permission:doctors.view');
     Route::get('doctors/{doctor}', [DoctorController::class, 'show'])
         ->middleware('permission:doctors.view');
+
+    // Free time slots of a doctor on a given day: ?date=YYYY-MM-DD
+    Route::get('doctors/{doctor}/slots', [DoctorSlotController::class, 'index'])
+        ->middleware('permission:slots.view');
 });
 
 // ---------- Admin area ----------
