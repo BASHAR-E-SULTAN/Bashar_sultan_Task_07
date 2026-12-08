@@ -3,10 +3,9 @@
 namespace App\Support;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * One JSON shape for every response of the API (see ANALYSIS.md section 7).
- *
  * Success: { success: true,  message, data, meta }
  * Error:   { success: false, message, code, errors }
  */
@@ -24,6 +23,23 @@ class ApiResponse
             'data' => $data,
             'meta' => $meta,
         ], $status);
+    }
+
+    /**
+     * Success response for a paginated list.
+     * $items is the already formatted list of the current page.
+     */
+    public static function paginated(
+        LengthAwarePaginator $paginator,
+        array $items,
+        string $message = 'OK'
+    ): JsonResponse {
+        return self::success($items, $message, 200, [
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+        ]);
     }
 
     public static function error(
