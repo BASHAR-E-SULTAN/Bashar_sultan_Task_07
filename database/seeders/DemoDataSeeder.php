@@ -14,13 +14,6 @@ use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
-/**
- * Demo data for testing: 7 accounts, 5 specialties, 2 doctors with schedules,
- * and a few appointments (see ANALYSIS.md section 11).
- * All accounts use the password: Password@123
- *
- * Run this seeder after the role seeders (DatabaseSeeder does it in the right order).
- */
 class DemoDataSeeder extends Seeder
 {
     private const PASSWORD = 'Password@123';
@@ -124,6 +117,17 @@ class DemoDataSeeder extends Seeder
             Carbon::now()->next(Carbon::MONDAY)->setTime(10, 30),
             AppointmentStatus::Pending
         );
+
+        // Patient 1: an ARRIVED appointment (started 30 minutes ago) so that the doctor can write
+        // the medical record in the demo. Saving the record completes the appointment.
+        $arrived = $this->appointment(
+            $patient1,
+            $doctor1,
+            $orthodontics,
+            Carbon::now()->subMinutes(30),
+            AppointmentStatus::Arrived
+        );
+        $arrived->forceFill(['checked_in_at' => Carbon::now()->subMinutes(25)])->save();
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
