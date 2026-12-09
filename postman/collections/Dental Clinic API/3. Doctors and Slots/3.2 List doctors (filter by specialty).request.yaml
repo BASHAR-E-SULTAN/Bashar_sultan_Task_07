@@ -1,0 +1,29 @@
+$kind: http-request
+description: "Filters: ?specialty_id=3 and ?search=lina. Email and phone are returned only to users who can manage doctors."
+url: "{{base_url}}/doctors?specialty_id=3"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  specialty_id: "3"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("Only the implants doctor, and no private contact data for a patient", function () {
+          pm.expect(json.data).to.have.lengthOf(1);
+          pm.expect(json.data[0].name).to.eql("Dr. Lina Haddad");
+          pm.expect(json.data[0]).to.not.have.property("email");
+      });
+    language: text/javascript
+examples: ./.resources/3.2 List doctors (filter by specialty).resources/examples
+order: 2000

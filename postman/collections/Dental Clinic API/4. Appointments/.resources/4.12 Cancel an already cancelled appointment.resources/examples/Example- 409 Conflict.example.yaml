@@ -1,0 +1,26 @@
+$kind: http-example
+name: "Example: 409 Conflict"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/appointments/{{appt_id}}/cancel"
+  method: POST
+  headers:
+    Accept: application/json
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Cannot change status from cancelled to cancelled.",
+        "code": "INVALID_STATUS_TRANSITION",
+        "errors": null
+      }
+order: 1000

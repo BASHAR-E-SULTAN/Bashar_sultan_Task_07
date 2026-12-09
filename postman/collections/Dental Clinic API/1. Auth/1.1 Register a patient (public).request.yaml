@@ -1,0 +1,43 @@
+$kind: http-request
+description: Public registration. The new account always gets the patient role. Phone is required.
+url: "{{base_url}}/auth/register"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "New Patient",
+      "email": "{{new_user_email}}",
+      "phone": "{{new_user_phone}}",
+      "password": "Password@123"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      // A unique email and phone for every run
+      const stamp = Date.now();
+      pm.collectionVariables.set("new_user_email", "new.patient." + stamp + "@clinic.test");
+      pm.collectionVariables.set("new_user_phone", "05" + String(stamp).slice(-8));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 201", function () { pm.response.to.have.status(201); });
+      pm.test("Returns a token and the patient role", function () {
+          pm.expect(json.data.token).to.be.a("string");
+          pm.expect(json.data.user.roles).to.include("patient");
+          pm.collectionVariables.set("new_user_token", json.data.token);
+          pm.collectionVariables.set("new_user_id", json.data.user.id);
+      });
+    language: text/javascript
+examples: ./.resources/1.1 Register a patient (public).resources/examples
+order: 1000

@@ -1,0 +1,55 @@
+$kind: http-example
+name: "Example: 201 Created"
+request:
+  url: "{{base_url}}/auth/register"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": "New Patient",
+        "email": "{{new_user_email}}",
+        "phone": "{{new_user_phone}}",
+        "password": "Password@123"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "User registered successfully.",
+        "data": {
+          "user": {
+            "id": 8,
+            "name": "New Patient",
+            "email": "new.patient@clinic.test",
+            "phone": "0512345678",
+            "roles": [
+              "patient"
+            ],
+            "permissions": [
+              "appointments.book-own",
+              "appointments.cancel-own",
+              "appointments.view-own",
+              "doctors.view",
+              "medical-records.view",
+              "patients.view",
+              "slots.view",
+              "specialties.view"
+            ]
+          },
+          "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+          "token_type": "bearer",
+          "expires_in": 3600
+        },
+        "meta": null
+      }
+order: 1000

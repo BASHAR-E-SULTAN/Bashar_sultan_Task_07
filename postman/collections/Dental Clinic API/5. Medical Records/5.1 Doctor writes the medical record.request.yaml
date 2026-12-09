@@ -1,0 +1,36 @@
+$kind: http-request
+description: Only the doctor of the appointment. The appointment must be arrived, and it becomes completed in the same transaction (rule R12).
+url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "diagnosis": "Cavity on the lower left molar",
+      "prescription": "Amoxicillin 500mg",
+      "procedures": "Filling",
+      "notes": "Internal note: follow up in two weeks"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctor_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 201", function () { pm.response.to.have.status(201); });
+      pm.test("The record is saved for the arrived appointment", function () {
+          pm.expect(json.data.appointment_id).to.eql(Number(pm.collectionVariables.get("arrived_appt_id")));
+          pm.expect(json.data.diagnosis).to.eql("Cavity on the lower left molar");
+      });
+    language: text/javascript
+examples: ./.resources/5.1 Doctor writes the medical record.resources/examples
+order: 1000

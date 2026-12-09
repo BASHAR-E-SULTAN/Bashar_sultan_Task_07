@@ -1,0 +1,32 @@
+$kind: http-request
+description: Rule R3. Booking runs in a transaction with a row lock on the doctor, and a unique index is the last defence against two requests at the same moment.
+url: "{{base_url}}/appointments"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "doctor_id": 1,
+      "specialty_id": 1,
+      "starts_at": "{{next_sunday}} 12:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient2_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 409", function () { pm.response.to.have.status(409); });
+      pm.test("Error code is SLOT_ALREADY_BOOKED", function () { pm.expect(json.code).to.eql("SLOT_ALREADY_BOOKED"); });
+    language: text/javascript
+examples: ./.resources/4.2 Book the same slot with another patient.resources/examples
+order: 2000

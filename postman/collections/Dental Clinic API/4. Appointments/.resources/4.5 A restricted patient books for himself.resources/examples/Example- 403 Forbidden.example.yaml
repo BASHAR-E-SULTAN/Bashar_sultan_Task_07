@@ -1,0 +1,35 @@
+$kind: http-example
+name: "Example: 403 Forbidden"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient3_token}}"
+request:
+  url: "{{base_url}}/appointments"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "doctor_id": 1,
+        "specialty_id": 1,
+        "starts_at": "{{next_sunday}} 13:00"
+      }
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Your account is restricted until 2026-12-22. Contact reception.",
+        "code": "ACCOUNT_RESTRICTED",
+        "errors": null
+      }
+order: 1000

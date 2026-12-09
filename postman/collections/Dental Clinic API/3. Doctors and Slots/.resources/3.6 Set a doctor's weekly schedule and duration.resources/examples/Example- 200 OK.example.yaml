@@ -1,0 +1,48 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/doctors/{{new_doctor_id}}/schedule"
+  method: PUT
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "appointment_duration": 30,
+        "schedules": [
+          { "day_of_week": 0, "start_time": "09:00", "end_time": "13:00" }
+        ]
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Doctor schedule updated successfully.",
+        "data": {
+          "id": 3,
+          "name": "Dr. Test Doctor",
+          "appointment_duration": 30,
+          "schedules": [
+            {
+              "day_of_week": 0,
+              "day_name": "Sunday",
+              "start_time": "09:00",
+              "end_time": "13:00"
+            }
+          ]
+        },
+        "meta": null
+      }
+order: 1000

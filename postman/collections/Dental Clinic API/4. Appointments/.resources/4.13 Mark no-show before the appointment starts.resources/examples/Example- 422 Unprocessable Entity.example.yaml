@@ -1,0 +1,26 @@
+$kind: http-example
+name: "Example: 422 Unprocessable Entity"
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+request:
+  url: "{{base_url}}/appointments/{{seed_confirmed_appt_id}}/no-show"
+  method: POST
+  headers:
+    Accept: application/json
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Cannot mark no-show before the appointment starts.",
+        "code": "APPOINTMENT_NOT_STARTED",
+        "errors": null
+      }
+order: 1000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: Reception and admin do not have the medical-records permissions, so the route rejects them. Even if the permission is given to another role later, MedicalRecordPolicy still rejects everyone except the doctor and the patient of the appointment.
+url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 403", function () { pm.response.to.have.status(403); });
+      pm.test("Error code is FORBIDDEN", function () { pm.expect(json.code).to.eql("FORBIDDEN"); });
+    language: text/javascript
+examples: ./.resources/5.6 Reception reads the record.resources/examples
+order: 6000

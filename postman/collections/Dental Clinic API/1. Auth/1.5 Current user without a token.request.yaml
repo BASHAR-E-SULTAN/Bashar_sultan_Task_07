@@ -1,0 +1,21 @@
+$kind: http-request
+description: A protected route without a token returns 401 in the unified JSON shape (never a redirect).
+url: "{{base_url}}/auth/me"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 401", function () { pm.response.to.have.status(401); });
+      pm.test("Error code is UNAUTHENTICATED", function () { pm.expect(json.code).to.eql("UNAUTHENTICATED"); });
+    language: text/javascript
+examples: ./.resources/1.5 Current user without a token.resources/examples
+order: 5000

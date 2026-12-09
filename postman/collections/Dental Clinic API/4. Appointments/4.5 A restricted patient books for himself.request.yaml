@@ -1,0 +1,32 @@
+$kind: http-request
+description: Rule R6. Patient 3 is restricted in the demo data.
+url: "{{base_url}}/appointments"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "doctor_id": 1,
+      "specialty_id": 1,
+      "starts_at": "{{next_sunday}} 13:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient3_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 403", function () { pm.response.to.have.status(403); });
+      pm.test("Error code is ACCOUNT_RESTRICTED", function () { pm.expect(json.code).to.eql("ACCOUNT_RESTRICTED"); });
+    language: text/javascript
+examples: ./.resources/4.5 A restricted patient books for himself.resources/examples
+order: 5000

@@ -1,0 +1,42 @@
+$kind: http-example
+name: "Example: 200 OK"
+request:
+  url: "{{base_url}}/auth/login"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "email": "admin@clinic.test",
+        "password": "Password@123"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Login successful.",
+        "data": {
+          "user": {
+            "id": 1,
+            "name": "Clinic Manager",
+            "email": "admin@clinic.test",
+            "roles": [
+              "admin"
+            ]
+          },
+          "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+          "token_type": "bearer",
+          "expires_in": 3600
+        },
+        "meta": null
+      }
+order: 1000

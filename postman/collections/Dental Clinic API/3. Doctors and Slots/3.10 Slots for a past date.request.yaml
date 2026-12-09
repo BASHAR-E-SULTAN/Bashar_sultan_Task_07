@@ -1,0 +1,25 @@
+$kind: http-request
+description: Rule R1.
+url: "{{base_url}}/doctors/{{doctor1_id}}/slots?date={{yesterday}}"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  date: "{{yesterday}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 422", function () { pm.response.to.have.status(422); });
+      pm.test("Error code is APPOINTMENT_IN_PAST", function () { pm.expect(json.code).to.eql("APPOINTMENT_IN_PAST"); });
+    language: text/javascript
+examples: ./.resources/3.10 Slots for a past date.resources/examples
+order: 10000

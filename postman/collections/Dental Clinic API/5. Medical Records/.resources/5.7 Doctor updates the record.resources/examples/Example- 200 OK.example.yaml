@@ -1,0 +1,40 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctor_token}}"
+request:
+  url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+  method: PUT
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "prescription": "Amoxicillin 500mg, three times daily for 5 days"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Medical record updated successfully.",
+        "data": {
+          "id": 2,
+          "appointment_id": 6,
+          "diagnosis": "Cavity on the lower left molar",
+          "prescription": "Amoxicillin 500mg, three times daily for 5 days",
+          "procedures": "Filling",
+          "notes": "Internal note: follow up in two weeks"
+        },
+        "meta": null
+      }
+order: 1000

@@ -1,0 +1,26 @@
+$kind: http-example
+name: "Example: 409 Conflict"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/doctors/{{doctor1_id}}"
+  method: DELETE
+  headers:
+    Accept: application/json
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Cannot delete: upcoming appointments exist.",
+        "code": "HAS_UPCOMING_APPOINTMENTS",
+        "errors": null
+      }
+order: 1000

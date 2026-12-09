@@ -1,0 +1,26 @@
+$kind: http-request
+description: "Rule R10: the doctor is found from the token, so he can never see another doctor's schedule. Filters: ?when=, ?status=, ?date=."
+url: "{{base_url}}/doctor/appointments"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctor_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("Only the appointments of the logged-in doctor", function () {
+          pm.expect(json.data.length).to.be.above(0);
+          pm.expect(json.data.every(a => a.doctor.id === Number(pm.collectionVariables.get("doctor1_id")))).to.eql(true);
+      });
+    language: text/javascript
+examples: ./.resources/5.8 Doctor's own schedule.resources/examples
+order: 8000

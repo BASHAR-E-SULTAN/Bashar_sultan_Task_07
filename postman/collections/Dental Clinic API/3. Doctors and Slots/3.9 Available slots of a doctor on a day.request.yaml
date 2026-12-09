@@ -1,0 +1,29 @@
+$kind: http-request
+description: Shift 10:00-16:00 split into 30 minute slots (12 slots), minus the demo appointment at 11:00. Send the starts_at value when booking.
+url: "{{base_url}}/doctors/{{doctor1_id}}/slots?date={{next_sunday}}"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  date: "{{next_sunday}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("11 free slots; the booked 11:00 slot is not offered", function () {
+          pm.expect(json.data.slots).to.have.lengthOf(11);
+          pm.expect(json.data.slots.some(s => s.start_time === "11:00")).to.eql(false);
+          pm.expect(json.meta.total).to.eql(11);
+      });
+    language: text/javascript
+examples: ./.resources/3.9 Available slots of a doctor on a day.resources/examples
+order: 9000

@@ -1,0 +1,32 @@
+$kind: http-request
+description: Rule R1.
+url: "{{base_url}}/appointments"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "doctor_id": 1,
+      "specialty_id": 1,
+      "starts_at": "{{yesterday}} 10:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 422", function () { pm.response.to.have.status(422); });
+      pm.test("Error code is APPOINTMENT_IN_PAST", function () { pm.expect(json.code).to.eql("APPOINTMENT_IN_PAST"); });
+    language: text/javascript
+examples: ./.resources/4.3 Book in the past.resources/examples
+order: 3000

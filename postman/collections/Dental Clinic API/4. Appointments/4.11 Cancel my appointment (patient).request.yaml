@@ -1,0 +1,33 @@
+$kind: http-request
+description: "Rule R7: a patient cancels only 6+ hours before the start. Reception can cancel at any time. The slot is free again immediately."
+url: "{{base_url}}/appointments/{{appt_id}}/cancel"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "reason": "Travel plans changed"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("The appointment is cancelled with its reason", function () {
+          pm.expect(json.data.status).to.eql("cancelled");
+          pm.expect(json.data.cancellation_reason).to.eql("Travel plans changed");
+      });
+    language: text/javascript
+examples: ./.resources/4.11 Cancel my appointment (patient).resources/examples
+order: 11000

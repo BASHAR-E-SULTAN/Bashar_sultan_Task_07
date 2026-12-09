@@ -1,0 +1,33 @@
+$kind: http-request
+description: Adds permissions. The existing permissions stay.
+url: "{{base_url}}/admin/roles/{{role_id}}/permissions"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "permissions": ["slots.view"]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("The role now has 3 permissions", function () {
+          pm.expect(json.data.permissions).to.have.lengthOf(3);
+          pm.expect(json.data.permissions).to.include("slots.view");
+      });
+    language: text/javascript
+examples: ./.resources/2.4 Add permissions to a role (givePermissionTo).resources/examples
+order: 4000

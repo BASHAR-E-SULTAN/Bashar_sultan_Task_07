@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Rule R14: a role with users cannot be deleted."
+url: "{{base_url}}/admin/roles/{{role_id}}"
+method: DELETE
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 409", function () { pm.response.to.have.status(409); });
+      pm.test("Error code is ROLE_IN_USE", function () { pm.expect(json.code).to.eql("ROLE_IN_USE"); });
+    language: text/javascript
+examples: ./.resources/2.7 Delete a role that has users.resources/examples
+order: 7000

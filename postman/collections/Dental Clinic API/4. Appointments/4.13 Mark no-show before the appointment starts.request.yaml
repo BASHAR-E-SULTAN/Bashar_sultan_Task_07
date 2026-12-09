@@ -1,0 +1,23 @@
+$kind: http-request
+description: Rule R17. Two no-shows within 60 days restrict the patient for 14 days automatically (rule R16).
+url: "{{base_url}}/appointments/{{seed_confirmed_appt_id}}/no-show"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 422", function () { pm.response.to.have.status(422); });
+      pm.test("Error code is APPOINTMENT_NOT_STARTED", function () { pm.expect(json.code).to.eql("APPOINTMENT_NOT_STARTED"); });
+    language: text/javascript
+examples: ./.resources/4.13 Mark no-show before the appointment starts.resources/examples
+order: 13000

@@ -1,0 +1,59 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/specialties"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Specialties list.",
+        "data": [
+          {
+            "id": 1,
+            "name": "Orthodontics",
+            "description": "Braces and teeth alignment",
+            "is_active": true
+          },
+          {
+            "id": 2,
+            "name": "Maxillofacial Surgery",
+            "description": "Jaw and facial surgery",
+            "is_active": true
+          },
+          {
+            "id": 3,
+            "name": "Implants",
+            "description": "Dental implants",
+            "is_active": true
+          },
+          {
+            "id": 4,
+            "name": "Endodontics",
+            "description": "Root canal treatment",
+            "is_active": true
+          },
+          {
+            "id": 5,
+            "name": "Cosmetic Dentistry",
+            "description": "Whitening and smile design",
+            "is_active": true
+          }
+        ],
+        "meta": {
+          "total": 5
+        }
+      }
+order: 1000

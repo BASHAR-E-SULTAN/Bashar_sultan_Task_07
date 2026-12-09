@@ -1,0 +1,36 @@
+$kind: http-request
+description: "day_of_week: 0 = Sunday ... 6 = Saturday. The list replaces the whole weekly schedule."
+url: "{{base_url}}/admin/doctors/{{new_doctor_id}}/schedule"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "appointment_duration": 30,
+      "schedules": [
+        { "day_of_week": 0, "start_time": "09:00", "end_time": "13:00" }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("One Sunday shift is saved", function () {
+          pm.expect(json.data.schedules).to.have.lengthOf(1);
+          pm.expect(json.data.schedules[0].day_name).to.eql("Sunday");
+      });
+    language: text/javascript
+examples: ./.resources/3.6 Set a doctor's weekly schedule and duration.resources/examples
+order: 6000

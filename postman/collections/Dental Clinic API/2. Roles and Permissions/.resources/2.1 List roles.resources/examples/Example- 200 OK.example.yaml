@@ -1,0 +1,57 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/roles"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Roles list.",
+        "data": [
+          {
+            "id": 1,
+            "name": "admin",
+            "is_protected": true,
+            "permissions_count": 24,
+            "users_count": 1
+          },
+          {
+            "id": 3,
+            "name": "doctor",
+            "is_protected": false,
+            "permissions_count": 6,
+            "users_count": 2
+          },
+          {
+            "id": 4,
+            "name": "patient",
+            "is_protected": false,
+            "permissions_count": 8,
+            "users_count": 4
+          },
+          {
+            "id": 2,
+            "name": "reception",
+            "is_protected": false,
+            "permissions_count": 11,
+            "users_count": 1
+          }
+        ],
+        "meta": {
+          "total": 4
+        }
+      }
+order: 1000

@@ -1,0 +1,22 @@
+$kind: http-example
+name: "Example: 401 Unauthorized"
+request:
+  url: "{{base_url}}/auth/me"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Unauthenticated.",
+        "code": "UNAUTHENTICATED",
+        "errors": null
+      }
+order: 1000

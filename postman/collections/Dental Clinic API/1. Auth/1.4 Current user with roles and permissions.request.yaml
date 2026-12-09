@@ -1,0 +1,26 @@
+$kind: http-request
+description: Returns the logged-in user with his roles and his permissions.
+url: "{{base_url}}/auth/me"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("Admin has the admin role and 24 permissions", function () {
+          pm.expect(json.data.roles).to.eql(["admin"]);
+          pm.expect(json.data.permissions).to.have.lengthOf(24);
+      });
+    language: text/javascript
+examples: ./.resources/1.4 Current user with roles and permissions.resources/examples
+order: 4000

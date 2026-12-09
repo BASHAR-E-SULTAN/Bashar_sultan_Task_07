@@ -1,0 +1,26 @@
+$kind: http-request
+description: A patient reads only his own record, only after the appointment is completed, and never the internal notes.
+url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("The patient does not receive the internal notes", function () {
+          pm.expect(json.data).to.have.property("diagnosis");
+          pm.expect(json.data).to.not.have.property("notes");
+      });
+    language: text/javascript
+examples: ./.resources/5.5 Patient reads his own completed record (no internal notes).resources/examples
+order: 5000

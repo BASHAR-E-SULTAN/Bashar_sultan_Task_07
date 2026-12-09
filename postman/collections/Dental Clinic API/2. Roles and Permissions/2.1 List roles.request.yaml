@@ -1,0 +1,28 @@
+$kind: http-request
+description: "Optional filters: ?search=doc and ?permission=medical-records.write"
+url: "{{base_url}}/admin/roles"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("Four base roles are returned", function () {
+          pm.expect(json.data).to.have.lengthOf(4);
+          const admin = json.data.find(r => r.name === "admin");
+          pm.expect(admin.is_protected).to.eql(true);
+          pm.collectionVariables.set("admin_role_id", admin.id);
+      });
+    language: text/javascript
+examples: ./.resources/2.1 List roles.resources/examples
+order: 1000

@@ -1,0 +1,35 @@
+$kind: http-example
+name: "Example: 422 Unprocessable Entity"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/appointments"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "doctor_id": 1,
+        "specialty_id": 1,
+        "starts_at": "{{next_sunday}} 10:15"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "The selected time is outside the doctor's working hours.",
+        "code": "OUTSIDE_WORKING_HOURS",
+        "errors": null
+      }
+order: 1000

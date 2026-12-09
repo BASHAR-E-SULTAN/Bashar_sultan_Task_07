@@ -1,0 +1,81 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/permissions?group=appointments"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    group: appointments
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Permissions list.",
+        "data": [
+          {
+            "id": 19,
+            "name": "appointments.book-own",
+            "group": "appointments"
+          },
+          {
+            "id": 20,
+            "name": "appointments.book-for-patient",
+            "group": "appointments"
+          },
+          {
+            "id": 21,
+            "name": "appointments.view-own",
+            "group": "appointments"
+          },
+          {
+            "id": 22,
+            "name": "appointments.view-schedule",
+            "group": "appointments"
+          },
+          {
+            "id": 23,
+            "name": "appointments.view-all",
+            "group": "appointments"
+          },
+          {
+            "id": 24,
+            "name": "appointments.confirm",
+            "group": "appointments"
+          },
+          {
+            "id": 25,
+            "name": "appointments.cancel-own",
+            "group": "appointments"
+          },
+          {
+            "id": 26,
+            "name": "appointments.cancel-any",
+            "group": "appointments"
+          },
+          {
+            "id": 27,
+            "name": "appointments.check-in",
+            "group": "appointments"
+          },
+          {
+            "id": 28,
+            "name": "appointments.mark-no-show",
+            "group": "appointments"
+          }
+        ],
+        "meta": {
+          "total": 10
+        }
+      }
+order: 1000

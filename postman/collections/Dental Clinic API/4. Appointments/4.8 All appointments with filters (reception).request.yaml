@@ -1,0 +1,30 @@
+$kind: http-request
+description: Reception and admin see all appointments. They also have ?patient_id=. The medical record is never included.
+url: "{{base_url}}/appointments?doctor_id=1&status=confirmed&per_page=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  doctor_id: "1"
+  status: confirmed
+  per_page: "20"
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("Only confirmed appointments are returned", function () {
+          pm.expect(json.data.length).to.be.above(0);
+          pm.expect(json.data.every(a => a.status === "confirmed")).to.eql(true);
+      });
+    language: text/javascript
+examples: ./.resources/4.8 All appointments with filters (reception).resources/examples
+order: 8000

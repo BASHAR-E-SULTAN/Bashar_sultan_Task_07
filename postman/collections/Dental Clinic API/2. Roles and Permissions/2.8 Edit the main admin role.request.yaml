@@ -1,0 +1,30 @@
+$kind: http-request
+description: "Rule R13: the main admin role is protected from edit, delete and permission changes."
+url: "{{base_url}}/admin/roles/{{admin_role_id}}"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "hacked-admin"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 403", function () { pm.response.to.have.status(403); });
+      pm.test("Error code is PROTECTED_ROLE", function () { pm.expect(json.code).to.eql("PROTECTED_ROLE"); });
+    language: text/javascript
+examples: ./.resources/2.8 Edit the main admin role.resources/examples
+order: 8000

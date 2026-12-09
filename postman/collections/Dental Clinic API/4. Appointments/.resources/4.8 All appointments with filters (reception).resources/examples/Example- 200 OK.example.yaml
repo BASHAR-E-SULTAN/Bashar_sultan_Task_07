@@ -1,0 +1,74 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+request:
+  url: "{{base_url}}/appointments?doctor_id=1&status=confirmed&per_page=20"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    doctor_id: "1"
+    status: confirmed
+    per_page: "20"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Appointments list.",
+        "data": [
+          {
+            "id": 4,
+            "status": "confirmed",
+            "starts_at": "2026-12-13T11:00:00+03:00",
+            "ends_at": "2026-12-13T11:30:00+03:00",
+            "patient": {
+              "id": 5,
+              "name": "Patient One",
+              "phone": "0500000005"
+            },
+            "doctor": {
+              "id": 1,
+              "name": "Dr. Omar Khaled"
+            },
+            "specialty": {
+              "id": 1,
+              "name": "Orthodontics"
+            }
+          },
+          {
+            "id": 8,
+            "status": "confirmed",
+            "starts_at": "2026-12-13T11:00:00+03:00",
+            "ends_at": "2026-12-13T11:30:00+03:00",
+            "patient": {
+              "id": 7,
+              "name": "Patient Three",
+              "phone": "0500000007"
+            },
+            "doctor": {
+              "id": 1,
+              "name": "Dr. Omar Khaled"
+            },
+            "specialty": {
+              "id": 1,
+              "name": "Orthodontics"
+            }
+          }
+        ],
+        "meta": {
+          "current_page": 1,
+          "last_page": 1,
+          "per_page": 20,
+          "total": 2
+        }
+      }
+order: 1000

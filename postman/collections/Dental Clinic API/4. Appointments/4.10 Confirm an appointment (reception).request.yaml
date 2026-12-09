@@ -1,0 +1,25 @@
+$kind: http-request
+description: Status change pending -> confirmed.
+url: "{{base_url}}/appointments/{{appt_id}}/confirm"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("pending -> confirmed", function () {
+          pm.expect(json.data.status).to.eql("confirmed");
+      });
+    language: text/javascript
+examples: ./.resources/4.10 Confirm an appointment (reception).resources/examples
+order: 10000

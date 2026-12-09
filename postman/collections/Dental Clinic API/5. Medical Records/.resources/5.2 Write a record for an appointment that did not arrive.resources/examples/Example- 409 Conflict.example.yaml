@@ -1,0 +1,36 @@
+$kind: http-example
+name: "Example: 409 Conflict"
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctor_token}}"
+request:
+  url: "{{base_url}}/appointments/{{seed_confirmed_appt_id}}/medical-record"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "diagnosis": "Cavity on the lower left molar",
+        "prescription": "Amoxicillin 500mg",
+        "procedures": "Filling",
+        "notes": "Internal note: follow up in two weeks"
+      }
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Medical record requires an arrived appointment.",
+        "code": "INVALID_STATUS_TRANSITION",
+        "errors": null
+      }
+order: 1000

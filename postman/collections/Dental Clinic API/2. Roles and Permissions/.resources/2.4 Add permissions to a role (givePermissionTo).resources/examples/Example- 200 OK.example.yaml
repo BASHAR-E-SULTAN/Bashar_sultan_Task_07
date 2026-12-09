@@ -1,0 +1,42 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/roles/{{role_id}}/permissions"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "permissions": ["slots.view"]
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Permissions added successfully.",
+        "data": {
+          "id": 5,
+          "name": "accountant",
+          "is_protected": false,
+          "permissions": [
+            "appointments.view-all",
+            "patients.view",
+            "slots.view"
+          ]
+        },
+        "meta": null
+      }
+order: 1000

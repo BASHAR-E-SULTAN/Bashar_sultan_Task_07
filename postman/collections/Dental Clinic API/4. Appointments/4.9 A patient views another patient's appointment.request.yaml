@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Rule R9: the permission passes, but AppointmentPolicy checks the owner."
+url: "{{base_url}}/appointments/{{seed_confirmed_appt_id}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient2_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 403", function () { pm.response.to.have.status(403); });
+      pm.test("Error code is FORBIDDEN", function () { pm.expect(json.code).to.eql("FORBIDDEN"); });
+    language: text/javascript
+examples: ./.resources/4.9 A patient views another patient's appointment.resources/examples
+order: 9000

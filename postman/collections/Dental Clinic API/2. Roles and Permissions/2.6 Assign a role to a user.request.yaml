@@ -1,0 +1,32 @@
+$kind: http-request
+description: The new role replaces the old one (syncRoles).
+url: "{{base_url}}/admin/users/{{new_user_id}}/role"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "accountant"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("The user now has only the accountant role", function () {
+          pm.expect(json.data.roles).to.eql(["accountant"]);
+      });
+    language: text/javascript
+examples: ./.resources/2.6 Assign a role to a user.resources/examples
+order: 6000

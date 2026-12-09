@@ -1,0 +1,59 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/auth/me"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Current user.",
+        "data": {
+          "id": 1,
+          "name": "Clinic Manager",
+          "email": "admin@clinic.test",
+          "roles": [
+            "admin"
+          ],
+          "permissions": [
+            "appointments.cancel-any",
+            "appointments.check-in",
+            "appointments.confirm",
+            "appointments.book-for-patient",
+            "appointments.mark-no-show",
+            "appointments.view-all",
+            "doctors.manage",
+            "doctors.manage-schedule",
+            "doctors.sync-specialties",
+            "doctors.view",
+            "patients.create",
+            "patients.unrestrict",
+            "patients.view",
+            "permissions.view",
+            "roles.create",
+            "roles.delete",
+            "roles.permissions.add",
+            "roles.permissions.revoke",
+            "roles.update",
+            "roles.view",
+            "slots.view",
+            "specialties.manage",
+            "specialties.view",
+            "users.assign-role"
+          ]
+        },
+        "meta": null
+      }
+order: 1000

@@ -1,0 +1,43 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/users/{{new_user_id}}/role"
+  method: PUT
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "role": "accountant"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Role assigned successfully.",
+        "data": {
+          "id": 8,
+          "name": "New Patient",
+          "roles": [
+            "accountant"
+          ],
+          "permissions": [
+            "appointments.view-all",
+            "patients.view"
+          ]
+        },
+        "meta": null
+      }
+order: 1000

@@ -1,0 +1,52 @@
+$kind: http-example
+name: "Example: 201 Created"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/doctors"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": "Dr. Test Doctor",
+        "email": "{{new_doctor_email}}",
+        "phone": "{{new_doctor_phone}}",
+        "password": "Password@123",
+        "appointment_duration": 30,
+        "specialty_ids": [1]
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Doctor created successfully.",
+        "data": {
+          "id": 3,
+          "name": "Dr. Test Doctor",
+          "email": "dr.test@clinic.test",
+          "phone": "0511111111",
+          "appointment_duration": 30,
+          "is_active": true,
+          "specialties": [
+            {
+              "id": 1,
+              "name": "Orthodontics"
+            }
+          ],
+          "schedules": []
+        },
+        "meta": null
+      }
+order: 1000

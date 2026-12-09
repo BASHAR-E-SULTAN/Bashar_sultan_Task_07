@@ -1,0 +1,54 @@
+$kind: http-example
+name: "Example: 201 Created"
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+request:
+  url: "{{base_url}}/appointments"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "patient_id": {{restricted_patient_id}},
+        "doctor_id": 1,
+        "specialty_id": 1,
+        "starts_at": "{{next_sunday}} 13:00"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Appointment booked successfully.",
+        "data": {
+          "id": 8,
+          "status": "confirmed",
+          "starts_at": "2026-12-13T13:00:00+03:00",
+          "ends_at": "2026-12-13T13:30:00+03:00",
+          "patient": {
+            "id": 7,
+            "name": "Patient Three",
+            "phone": "0500000007"
+          },
+          "doctor": {
+            "id": 1,
+            "name": "Dr. Omar Khaled"
+          },
+          "specialty": {
+            "id": 1,
+            "name": "Orthodontics"
+          }
+        },
+        "meta": null
+      }
+order: 1000

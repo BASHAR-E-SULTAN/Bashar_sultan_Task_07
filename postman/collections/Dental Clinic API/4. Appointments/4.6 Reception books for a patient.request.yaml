@@ -1,0 +1,36 @@
+$kind: http-request
+description: Reception and admin send patient_id and are exempt from the restriction rule.
+url: "{{base_url}}/appointments"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "patient_id": {{restricted_patient_id}},
+      "doctor_id": 1,
+      "specialty_id": 1,
+      "starts_at": "{{next_sunday}} 13:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 201", function () { pm.response.to.have.status(201); });
+      pm.test("A reception booking is confirmed directly, even for a restricted patient", function () {
+          pm.expect(json.data.status).to.eql("confirmed");
+          pm.expect(json.data.patient.id).to.eql(Number(pm.collectionVariables.get("restricted_patient_id")));
+      });
+    language: text/javascript
+examples: ./.resources/4.6 Reception books for a patient.resources/examples
+order: 6000

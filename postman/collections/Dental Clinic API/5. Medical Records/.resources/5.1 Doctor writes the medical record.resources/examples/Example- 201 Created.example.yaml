@@ -1,0 +1,43 @@
+$kind: http-example
+name: "Example: 201 Created"
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctor_token}}"
+request:
+  url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "diagnosis": "Cavity on the lower left molar",
+        "prescription": "Amoxicillin 500mg",
+        "procedures": "Filling",
+        "notes": "Internal note: follow up in two weeks"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Medical record saved. The appointment is completed.",
+        "data": {
+          "id": 2,
+          "appointment_id": 6,
+          "diagnosis": "Cavity on the lower left molar",
+          "prescription": "Amoxicillin 500mg",
+          "procedures": "Filling",
+          "notes": "Internal note: follow up in two weeks"
+        },
+        "meta": null
+      }
+order: 1000

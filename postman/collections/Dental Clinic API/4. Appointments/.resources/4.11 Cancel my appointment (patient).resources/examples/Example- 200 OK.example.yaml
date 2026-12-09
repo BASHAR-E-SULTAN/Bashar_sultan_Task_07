@@ -1,0 +1,38 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/appointments/{{appt_id}}/cancel"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "reason": "Travel plans changed"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Appointment cancelled.",
+        "data": {
+          "id": 7,
+          "status": "cancelled",
+          "cancelled_at": "2026-12-09T10:00:00+03:00",
+          "cancellation_reason": "Travel plans changed"
+        },
+        "meta": null
+      }
+order: 1000

@@ -1,0 +1,32 @@
+$kind: http-request
+description: Editing is allowed for the owner doctor also after the appointment is completed.
+url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "prescription": "Amoxicillin 500mg, three times daily for 5 days"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctor_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("The prescription is updated", function () {
+          pm.expect(json.data.prescription).to.eql("Amoxicillin 500mg, three times daily for 5 days");
+      });
+    language: text/javascript
+examples: ./.resources/5.7 Doctor updates the record.resources/examples
+order: 7000

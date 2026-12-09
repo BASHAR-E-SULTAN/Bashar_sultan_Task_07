@@ -1,0 +1,35 @@
+$kind: http-example
+name: "Example: 409 Conflict"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient2_token}}"
+request:
+  url: "{{base_url}}/appointments"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "doctor_id": 1,
+        "specialty_id": 1,
+        "starts_at": "{{next_sunday}} 12:00"
+      }
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "This time slot is no longer available.",
+        "code": "SLOT_ALREADY_BOOKED",
+        "errors": null
+      }
+order: 1000

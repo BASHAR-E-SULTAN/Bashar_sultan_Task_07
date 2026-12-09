@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Rule R8: only the transitions of the status table are allowed."
+url: "{{base_url}}/appointments/{{appt_id}}/cancel"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 409", function () { pm.response.to.have.status(409); });
+      pm.test("Error code is INVALID_STATUS_TRANSITION", function () { pm.expect(json.code).to.eql("INVALID_STATUS_TRANSITION"); });
+    language: text/javascript
+examples: ./.resources/4.12 Cancel an already cancelled appointment.resources/examples
+order: 12000

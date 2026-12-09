@@ -1,0 +1,26 @@
+$kind: http-example
+name: "Example: 409 Conflict"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/roles/{{role_id}}"
+  method: DELETE
+  headers:
+    Accept: application/json
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Role is assigned to users.",
+        "code": "ROLE_IN_USE",
+        "errors": null
+      }
+order: 1000

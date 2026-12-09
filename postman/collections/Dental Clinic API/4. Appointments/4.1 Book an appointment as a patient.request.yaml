@@ -1,0 +1,36 @@
+$kind: http-request
+description: A patient always books for himself. A patient booking starts as pending.
+url: "{{base_url}}/appointments"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "doctor_id": 1,
+      "specialty_id": 1,
+      "starts_at": "{{next_sunday}} 12:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 201", function () { pm.response.to.have.status(201); });
+      pm.test("The appointment is pending and belongs to the patient", function () {
+          pm.expect(json.data.status).to.eql("pending");
+          pm.expect(json.data.patient.id).to.eql(Number(pm.collectionVariables.get("patient1_id")));
+          pm.collectionVariables.set("appt_id", json.data.id);
+      });
+    language: text/javascript
+examples: ./.resources/4.1 Book an appointment as a patient.resources/examples
+order: 1000

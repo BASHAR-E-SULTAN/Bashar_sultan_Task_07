@@ -1,0 +1,89 @@
+$kind: collection
+description: |-
+  Postman collection of the Dental Clinic Appointments API (47 requests, each with a test script and an example of the expected response).
+
+  HOW TO RUN
+  1. In the project folder run: php artisan migrate:fresh --seed  then  php artisan serve
+  2. Import this file in Postman.
+  3. Right click the collection -> Run collection -> Run Dental Clinic API.
+  All 47 tests must pass. Run the collection on a freshly seeded database every time.
+variables:
+  base_url: http://127.0.0.1:8000/api
+  doctor1_id: "1"
+  patient1_id: "5"
+  restricted_patient_id: "7"
+  seed_confirmed_appt_id: "4"
+  arrived_appt_id: "6"
+  next_sunday: ""
+  next_monday: ""
+  yesterday: ""
+  admin_token: ""
+  reception_token: ""
+  doctor_token: ""
+  doctor2_token: ""
+  patient1_token: ""
+  patient2_token: ""
+  patient3_token: ""
+  tokens_at: ""
+  new_user_email: ""
+  new_user_phone: ""
+  admin_role_id: ""
+  role_id: ""
+  new_doctor_email: ""
+  new_doctor_phone: ""
+  new_doctor_id: ""
+  appt_id: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Runs before every request.
+      // 1) Dates are calculated from today, so the collection never goes out of date.
+      // 2) The demo accounts are logged in once and their tokens are stored (renewed every 20 minutes).
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function nextDay(dow) {
+          const d = new Date();
+          d.setHours(0, 0, 0, 0);
+          let diff = (dow - d.getDay() + 7) % 7;
+          if (diff === 0) { diff = 7; }          // always a day AFTER today
+          d.setDate(d.getDate() + diff);
+          return fmt(d);
+      }
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      pm.collectionVariables.set('next_sunday', nextDay(0));
+      pm.collectionVariables.set('next_monday', nextDay(1));
+      pm.collectionVariables.set('yesterday', fmt(yesterday));
+
+      const accounts = {
+          admin_token: 'admin@clinic.test',
+          reception_token: 'reception@clinic.test',
+          doctor_token: 'doctor.ortho@clinic.test',
+          doctor2_token: 'doctor.implant@clinic.test',
+          patient1_token: 'patient1@clinic.test',
+          patient2_token: 'patient2@clinic.test',
+          patient3_token: 'patient3@clinic.test'
+      };
+
+      const maxAge = 20 * 60 * 1000;
+      const loggedAt = Number(pm.collectionVariables.get('tokens_at') || 0);
+      if (Date.now() - loggedAt > maxAge) {
+          Object.keys(accounts).forEach(function (key) { pm.collectionVariables.unset(key); });
+          pm.collectionVariables.set('tokens_at', String(Date.now()));
+      }
+
+      Object.keys(accounts).forEach(function (key) {
+          if (!pm.collectionVariables.get(key)) {
+              pm.sendRequest({
+                  url: pm.collectionVariables.get('base_url') + '/auth/login',
+                  method: 'POST',
+                  header: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                  body: { mode: 'raw', raw: JSON.stringify({ email: accounts[key], password: 'Password@123' }) }
+              }, function (err, res) {
+                  if (!err && res.code === 200) {
+                      pm.collectionVariables.set(key, res.json().data.token);
+                  }
+              });
+          }
+      });
+    language: text/javascript

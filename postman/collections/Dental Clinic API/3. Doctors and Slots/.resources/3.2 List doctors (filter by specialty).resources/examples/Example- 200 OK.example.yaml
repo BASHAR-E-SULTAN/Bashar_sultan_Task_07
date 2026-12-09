@@ -1,0 +1,48 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/doctors?specialty_id=3"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    specialty_id: "3"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Doctors list.",
+        "data": [
+          {
+            "id": 2,
+            "name": "Dr. Lina Haddad",
+            "bio": "Implants and maxillofacial surgery specialist.",
+            "appointment_duration": 45,
+            "is_active": true,
+            "specialties": [
+              {
+                "id": 3,
+                "name": "Implants"
+              },
+              {
+                "id": 2,
+                "name": "Maxillofacial Surgery"
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "total": 1
+        }
+      }
+order: 1000

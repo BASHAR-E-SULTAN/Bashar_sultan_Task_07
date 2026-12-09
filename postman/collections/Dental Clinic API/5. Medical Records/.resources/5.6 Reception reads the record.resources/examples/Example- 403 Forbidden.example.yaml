@@ -1,0 +1,26 @@
+$kind: http-example
+name: "Example: 403 Forbidden"
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+request:
+  url: "{{base_url}}/appointments/{{arrived_appt_id}}/medical-record"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "This action is unauthorized.",
+        "code": "FORBIDDEN",
+        "errors": null
+      }
+order: 1000

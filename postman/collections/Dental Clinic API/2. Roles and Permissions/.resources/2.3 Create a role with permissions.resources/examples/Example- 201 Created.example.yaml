@@ -1,0 +1,42 @@
+$kind: http-example
+name: "Example: 201 Created"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/roles"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": "accountant",
+        "permissions": ["patients.view", "appointments.view-all"]
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Role created successfully.",
+        "data": {
+          "id": 5,
+          "name": "accountant",
+          "is_protected": false,
+          "permissions": [
+            "appointments.view-all",
+            "patients.view"
+          ]
+        },
+        "meta": null
+      }
+order: 1000

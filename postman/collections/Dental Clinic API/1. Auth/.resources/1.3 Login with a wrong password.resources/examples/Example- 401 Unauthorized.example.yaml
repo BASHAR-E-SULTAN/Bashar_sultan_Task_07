@@ -1,0 +1,30 @@
+$kind: http-example
+name: "Example: 401 Unauthorized"
+request:
+  url: "{{base_url}}/auth/login"
+  method: POST
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "email": "admin@clinic.test",
+        "password": "wrong-password"
+      }
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Invalid email or password.",
+        "code": "INVALID_CREDENTIALS",
+        "errors": null
+      }
+order: 1000

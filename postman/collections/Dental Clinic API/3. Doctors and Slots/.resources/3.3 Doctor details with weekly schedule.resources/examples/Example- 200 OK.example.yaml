@@ -1,0 +1,54 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/doctors/{{doctor1_id}}"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Doctor details.",
+        "data": {
+          "id": 1,
+          "name": "Dr. Omar Khaled",
+          "appointment_duration": 30,
+          "specialties": [
+            {
+              "id": 1,
+              "name": "Orthodontics"
+            },
+            {
+              "id": 5,
+              "name": "Cosmetic Dentistry"
+            }
+          ],
+          "schedules": [
+            {
+              "day_of_week": 0,
+              "day_name": "Sunday",
+              "start_time": "10:00",
+              "end_time": "16:00"
+            },
+            {
+              "day_of_week": 2,
+              "day_name": "Tuesday",
+              "start_time": "10:00",
+              "end_time": "16:00"
+            }
+          ]
+        },
+        "meta": null
+      }
+order: 1000

@@ -1,0 +1,35 @@
+$kind: http-request
+description: Creates a new role. It works immediately on every route that requires its permissions, with no code change.
+url: "{{base_url}}/admin/roles"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "accountant",
+      "permissions": ["patients.view", "appointments.view-all"]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 201", function () { pm.response.to.have.status(201); });
+      pm.test("The role is created with 2 permissions", function () {
+          pm.expect(json.data.name).to.eql("accountant");
+          pm.expect(json.data.permissions).to.have.lengthOf(2);
+          pm.collectionVariables.set("role_id", json.data.id);
+      });
+    language: text/javascript
+examples: ./.resources/2.3 Create a role with permissions.resources/examples
+order: 3000

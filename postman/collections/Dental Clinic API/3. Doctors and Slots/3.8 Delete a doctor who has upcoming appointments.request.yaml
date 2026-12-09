@@ -1,0 +1,23 @@
+$kind: http-request
+description: Rule R19.
+url: "{{base_url}}/admin/doctors/{{doctor1_id}}"
+method: DELETE
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 409", function () { pm.response.to.have.status(409); });
+      pm.test("Error code is HAS_UPCOMING_APPOINTMENTS", function () { pm.expect(json.code).to.eql("HAS_UPCOMING_APPOINTMENTS"); });
+    language: text/javascript
+examples: ./.resources/3.8 Delete a doctor who has upcoming appointments.resources/examples
+order: 8000

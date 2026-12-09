@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Rule R20: only the admin can lift a restriction. It also resets the no-show counter."
+url: "{{base_url}}/patients/{{restricted_patient_id}}/unrestrict"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 200", function () { pm.response.to.have.status(200); });
+      pm.test("The patient is no longer restricted", function () {
+          pm.expect(json.data.is_restricted).to.eql(false);
+      });
+    language: text/javascript
+examples: ./.resources/4.14 Lift a patient's restriction (admin).resources/examples
+order: 14000

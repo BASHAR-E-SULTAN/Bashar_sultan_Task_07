@@ -1,0 +1,35 @@
+$kind: http-request
+description: "Rule R18: removing Sunday would orphan the demo appointment on Sunday, so the change is rejected and the list is returned."
+url: "{{base_url}}/admin/doctors/{{doctor1_id}}/schedule"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "schedules": [
+        { "day_of_week": 2, "start_time": "10:00", "end_time": "16:00" }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.test("Unified JSON shape (success + message)", function () {
+          pm.expect(json).to.have.property("success");
+          pm.expect(json).to.have.property("message");
+      });
+      pm.test("Status code is 409", function () { pm.response.to.have.status(409); });
+      pm.test("Error code is SCHEDULE_CONFLICT", function () { pm.expect(json.code).to.eql("SCHEDULE_CONFLICT"); });
+      pm.test("The conflicting appointments are listed", function () {
+          pm.expect(json.errors.conflicting_appointments.length).to.be.above(0);
+      });
+    language: text/javascript
+examples: ./.resources/3.7 Schedule change that conflicts with booked appointments.resources/examples
+order: 7000

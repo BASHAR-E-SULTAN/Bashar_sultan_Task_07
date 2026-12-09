@@ -1,0 +1,28 @@
+$kind: http-example
+name: "Example: 422 Unprocessable Entity"
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient1_token}}"
+request:
+  url: "{{base_url}}/doctors/{{doctor1_id}}/slots?date={{yesterday}}"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    date: "{{yesterday}}"
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "Cannot book an appointment in the past.",
+        "code": "APPOINTMENT_IN_PAST",
+        "errors": null
+      }
+order: 1000

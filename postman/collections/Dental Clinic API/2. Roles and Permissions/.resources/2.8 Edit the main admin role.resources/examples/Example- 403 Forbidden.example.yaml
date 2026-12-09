@@ -1,0 +1,33 @@
+$kind: http-example
+name: "Example: 403 Forbidden"
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+request:
+  url: "{{base_url}}/admin/roles/{{admin_role_id}}"
+  method: PUT
+  headers:
+    Accept: application/json
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": "hacked-admin"
+      }
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": false,
+        "message": "The main admin role cannot be modified or deleted.",
+        "code": "PROTECTED_ROLE",
+        "errors": null
+      }
+order: 1000

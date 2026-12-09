@@ -1,0 +1,30 @@
+$kind: http-example
+name: "Example: 200 OK"
+auth:
+  type: bearer
+  credentials:
+    token: "{{reception_token}}"
+request:
+  url: "{{base_url}}/appointments/{{appt_id}}/confirm"
+  method: POST
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true,
+        "message": "Appointment confirmed.",
+        "data": {
+          "id": 7,
+          "status": "confirmed",
+          "starts_at": "2026-12-13T12:00:00+03:00"
+        },
+        "meta": null
+      }
+order: 1000
