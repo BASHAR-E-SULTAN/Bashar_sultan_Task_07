@@ -9,8 +9,12 @@ use App\Http\Controllers\Api\Admin\RolePermissionController;
 use App\Http\Controllers\Api\Admin\SpecialtyManagementController;
 use App\Http\Controllers\Api\Admin\UserRoleController;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Clinic\AppointmentActionController;
+use App\Http\Controllers\Api\Clinic\AppointmentController;
 use App\Http\Controllers\Api\Clinic\DoctorController;
 use App\Http\Controllers\Api\Clinic\DoctorSlotController;
+use App\Http\Controllers\Api\Clinic\PatientController;
+use App\Http\Controllers\Api\Clinic\PatientRestrictionController;
 use App\Http\Controllers\Api\Clinic\SpecialtyController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,7 +31,7 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// ---------- Specialties, doctors and slots (for every logged-in user) ----------
+// ---------- Specialties, doctors, slots, patients and appointments ----------
 Route::middleware('auth:api')->group(function () {
     Route::get('specialties', [SpecialtyController::class, 'index'])
         ->middleware('permission:specialties.view');
@@ -40,6 +44,35 @@ Route::middleware('auth:api')->group(function () {
     // Free time slots of a doctor on a given day: ?date=YYYY-MM-DD
     Route::get('doctors/{doctor}/slots', [DoctorSlotController::class, 'index'])
         ->middleware('permission:slots.view');
+
+    // Patients: reception and admin see all, a patient sees only himself
+    Route::get('patients', [PatientController::class, 'index'])
+        ->middleware('permission:patients.view');
+    Route::post('patients', [PatientController::class, 'store'])
+        ->middleware('permission:patients.create');
+    Route::post('patients/{patient}/unrestrict', [PatientRestrictionController::class, 'unrestrict'])
+        ->middleware('permission:patients.unrestrict');
+
+    // Appointments. "appointments/mine" must stay before any "appointments/{id}" route.
+    // The pipe means: the user needs at least ONE of the two permissions.
+    Route::post('appointments', [AppointmentController::class, 'store'])
+        ->middleware('permission:appointments.book-own|appointments.book-for-patient');
+    Route::get('appointments/mine', [AppointmentController::class, 'mine'])
+        ->middleware('permission:appointments.view-own');
+    Route::get('appointments', [AppointmentController::class, 'index'])
+        ->middleware('permission:appointments.view-all');
+    Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])
+        ->middleware('permission:appointments.view-own|appointments.view-all|appointments.view-schedule');
+
+    // Appointment life cycle. Each route has a permission, and AppointmentPolicy checks the ownership.
+    Route::post('appointments/{appointment}/confirm', [AppointmentActionController::class, 'confirm'])
+        ->middleware('permission:appointments.confirm');
+    Route::post('appointments/{appointment}/cancel', [AppointmentActionController::class, 'cancel'])
+        ->middleware('permission:appointments.cancel-own|appointments.cancel-any');
+    Route::post('appointments/{appointment}/check-in', [AppointmentActionController::class, 'checkIn'])
+        ->middleware('permission:appointments.check-in');
+    Route::post('appointments/{appointment}/no-show', [AppointmentActionController::class, 'noShow'])
+        ->middleware('permission:appointments.mark-no-show');
 });
 
 // ---------- Admin area ----------
