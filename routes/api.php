@@ -11,8 +11,10 @@ use App\Http\Controllers\Api\Admin\UserRoleController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Clinic\AppointmentActionController;
 use App\Http\Controllers\Api\Clinic\AppointmentController;
+use App\Http\Controllers\Api\Clinic\DoctorAppointmentController;
 use App\Http\Controllers\Api\Clinic\DoctorController;
 use App\Http\Controllers\Api\Clinic\DoctorSlotController;
+use App\Http\Controllers\Api\Clinic\MedicalRecordController;
 use App\Http\Controllers\Api\Clinic\PatientController;
 use App\Http\Controllers\Api\Clinic\PatientRestrictionController;
 use App\Http\Controllers\Api\Clinic\SpecialtyController;
@@ -31,7 +33,7 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// ---------- Specialties, doctors, slots, patients and appointments ----------
+// ---------- Specialties, doctors, slots, patients, appointments and medical records ----------
 Route::middleware('auth:api')->group(function () {
     Route::get('specialties', [SpecialtyController::class, 'index'])
         ->middleware('permission:specialties.view');
@@ -73,6 +75,18 @@ Route::middleware('auth:api')->group(function () {
         ->middleware('permission:appointments.check-in');
     Route::post('appointments/{appointment}/no-show', [AppointmentActionController::class, 'noShow'])
         ->middleware('permission:appointments.mark-no-show');
+
+    // Doctor: ONLY his own appointments (the doctor is found from the token)
+    Route::get('doctor/appointments', [DoctorAppointmentController::class, 'index'])
+        ->middleware('permission:appointments.view-schedule');
+
+    // Medical records: permission on the route + MedicalRecordPolicy in the controller
+    Route::get('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'show'])
+        ->middleware('permission:medical-records.view');
+    Route::post('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'store'])
+        ->middleware('permission:medical-records.write');
+    Route::put('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'update'])
+        ->middleware('permission:medical-records.write');
 });
 
 // ---------- Admin area ----------
