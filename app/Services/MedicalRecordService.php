@@ -1,57 +1,26 @@
 <?php
 
-namespace App\Services;
+namespace App\Http\Resources;
 
-use App\Enums\AppointmentStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Models\Appointment;
-use App\Models\MedicalRecord;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 
-class MedicalRecordService
+class MedicalRecordResource extends JsonResource
 {
-
-    public function create(Appointment $appointment, array $data): MedicalRecord
+    public function toArray(Request $request): array
     {
-        return DB::transaction(function () use ($appointment, $data) {
-            $appointment = Appointment::whereKey($appointment->id)->lockForUpdate()->firstOrFail();
+        $isOwnerDoctor = (int) $request->user()->doctor()->value('id') === (int) $this->doctor_id;
 
-            // A record is created only for an appointment in the "arrived" status
-            if ($appointment->status !== AppointmentStatus::Arrived) {
-                throw new BusinessRuleException(
-                    'INVALID_STATUS_TRANSITION',
-                    'Medical record requires an arrived appointment.',
-                    409
-                );
-            }
-
-            $record = MedicalRecord::create([
-                'appointment_id' => $appointment->id,
-                'doctor_id' => $appointment->doctor_id,
-                'diagnosis' => $data['diagnosis'],
-                'prescription' => $data['prescription'] ?? null,
-                'procedures' => $data['procedures'] ?? null,
-                'notes' => $data['notes'] ?? null,
-            ]);
-
-            // arrived -> completed (allowed by the status table)
-            $appointment->update(['status' => AppointmentStatus::Completed]);
-
-            return $record;
-        });
-    }
-
-    /**
-     * Edits an existing record. Allowed after the appointment is completed.
-     */
-    public function update(Appointment $appointment, array $data): MedicalRecord
-    {
-        $record = MedicalRecord::where('appointment_id', $appointment->id)->firstOrFail();
-
-        $record->update(Arr::only($data, ['diagnosis', 'prescription', 'procedures', 'notes']));
-
-        return $record;
+        return [
+            'id' => $this->id,
+            'appointment_id' => $this->appointment_id,
+            'diagnosis' => $this->diagnosis,
+            'prescription' => $this->prescription,
+            'procedures' => $this->procedures,
+            'notes' => $this->when($isOwnerDoctor, $this->notes),
+            'created_at' => $this->created_at->toIso8601String(),
+            'updated_at' => $this->updated_at->toIso8601String(),
+        ];
     }
 }
